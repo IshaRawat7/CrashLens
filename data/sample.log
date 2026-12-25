@@ -10,3 +10,6 @@
 2026-12-16 00:05:20 ERROR payment-service LIVE_TEST_123
 2026-12-16 00:05:47 CRITICAL database-service LIVE_CRITICAL_TEST
 2026-12-25 11:37:25 ERROR payment-service LIVE_TEST_123
+2026-12-25 12:15:00 ERROR payment-service Payment timeout during transaction
+2026-12-25 12:20:00 ERROR payment-service Payment gateway timeout
+2026-12-25 13:10:22 ERROR payment-service Collector reliability test

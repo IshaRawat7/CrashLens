@@ -2,10 +2,14 @@ import sqlite3
 import json
 from pathlib import Path
 from datetime import datetime, timezone
+import os
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "crashlens.db"
-
-
+DB_PATH = Path(
+    os.getenv(
+        "CRASHLENS_DB_PATH",
+        str(Path(__file__).resolve().parent.parent / "data" / "crashlens.db")
+    )
+)
 def get_connection():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
