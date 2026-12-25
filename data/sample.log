@@ -1,0 +1,12 @@
+2026-12-15 22:10:00 INFO api-gateway Server started
+2026-12-15 22:10:05 INFO auth-service User login successful
+2026-12-15 22:10:10 ERROR payment-service Database connection failed
+2026-12-15 22:10:15 ERROR payment-service Database connection failed
+2026-12-15 22:10:20 WARN api-gateway Response latency is high
+2026-12-15 22:10:25 CRITICAL database-service Connection pool exhausted
+2026-12-15 22:10:30 INFO api-gateway Request completed2026-12-16 00:03:25 ERROR payment-service Payment gateway timeout
+2026-12-16 00:03:30 CRITICAL database-service Database connection unavailable
+2026-12-16 00:03:34 INFO api-gateway Service recovered successfully
+2026-12-16 00:05:20 ERROR payment-service LIVE_TEST_123
+2026-12-16 00:05:47 CRITICAL database-service LIVE_CRITICAL_TEST
+2026-12-25 11:37:25 ERROR payment-service LIVE_TEST_123
