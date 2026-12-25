@@ -8,3 +8,4 @@ requests
 httpx
 fastapi
 uvicorn[standard]
+psycopg[binary]>=3.2,<4

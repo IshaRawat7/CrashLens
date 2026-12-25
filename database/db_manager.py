@@ -1,8 +1,11 @@
+
+import os
 import sqlite3
-import json
 from pathlib import Path
 from datetime import datetime, timezone
-import os
+
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 DB_PATH = Path(
     os.getenv(
@@ -10,7 +13,49 @@ DB_PATH = Path(
         str(Path(__file__).resolve().parent.parent / "data" / "crashlens.db")
     )
 )
+
+
+class ConnectionAdapter:
+    """Keep the same execute() interface for SQLite and PostgreSQL."""
+
+    def __init__(self, connection, is_postgres=False):
+        self.connection = connection
+        self.is_postgres = is_postgres
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if self.is_postgres:
+            self.connection.__exit__(exc_type, exc_value, traceback)
+        else:
+            try:
+                if exc_type is None:
+                    self.connection.commit()
+                else:
+                    self.connection.rollback()
+            finally:
+                self.connection.close()
+
+    def execute(self, query, params=()):
+        if self.is_postgres:
+            query = query.replace("?", "%s")
+
+        return self.connection.execute(query, params)
+
+
 def get_connection():
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL,
+            row_factory=dict_row,
+            connect_timeout=10
+        )
+        return ConnectionAdapter(connection, is_postgres=True)
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     connection = sqlite3.connect(
@@ -19,14 +64,20 @@ def get_connection():
         check_same_thread=False
     )
     connection.row_factory = sqlite3.Row
-    return connection
+
+    return ConnectionAdapter(connection)
 
 
 def initialize_database():
+    if DATABASE_URL:
+        id_column = "SERIAL PRIMARY KEY"
+    else:
+        id_column = "INTEGER PRIMARY KEY AUTOINCREMENT"
+
     with get_connection() as conn:
-        conn.execute("""
+        conn.execute(f"""
             CREATE TABLE IF NOT EXISTS log_events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_column},
                 timestamp TEXT NOT NULL,
                 level TEXT NOT NULL,
                 service TEXT,
@@ -35,9 +86,9 @@ def initialize_database():
             )
         """)
 
-        conn.execute("""
+        conn.execute(f"""
             CREATE TABLE IF NOT EXISTS alerts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_column},
                 timestamp TEXT NOT NULL,
                 severity TEXT NOT NULL,
                 title TEXT NOT NULL,
@@ -45,9 +96,9 @@ def initialize_database():
             )
         """)
 
-        conn.execute("""
+        conn.execute(f"""
             CREATE TABLE IF NOT EXISTS risk_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_column},
                 timestamp TEXT NOT NULL,
                 risk_score REAL NOT NULL,
                 risk_level TEXT NOT NULL,
