@@ -72,6 +72,7 @@ def health_check():
         )
 
 
+
 @app.get("/api/overview")
 def get_overview():
     try:
@@ -79,12 +80,12 @@ def get_overview():
 
         with get_connection() as conn:
             total_events = conn.execute(
-                "SELECT COUNT(*) FROM log_events"
-            ).fetchone()[0]
+                "SELECT COUNT(*) AS total FROM log_events"
+            ).fetchone()["total"]
 
             total_alerts = conn.execute(
-                "SELECT COUNT(*) FROM alerts"
-            ).fetchone()[0]
+                "SELECT COUNT(*) AS total FROM alerts"
+            ).fetchone()["total"]
 
         risks = get_risk_history(limit=1)
 
@@ -96,7 +97,6 @@ def get_overview():
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
-
 
 @app.get("/api/events")
 def get_events(limit: int = Query(default=50, ge=1, le=500)):
